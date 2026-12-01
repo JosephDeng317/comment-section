@@ -6,8 +6,10 @@ const API_BASE = 'http://localhost:8000';
 
 function App() {
   const [Comments, setComments] = useState([]);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
+  const [author, setAuthor] = useState('');
+  const [bodyText, setBodyText] = useState('');
+  const [likes, setLikes] = useState(0);
+  const [imageUrl, setImageUrl] = useState('')
   const [editingId, setEditingId] = useState(null);
 
   // Run on mount
@@ -28,13 +30,19 @@ function App() {
   // Function to create a new Comment
   const createComment = async () => {
     try {
+      const dateTimeNow = new Date().toISOString();
       const response = await axios.post(`${API_BASE}/Comments/`, {
-        name, 
-        description
+        author: author, 
+        body_text: bodyText,
+        date: dateTimeNow,
+        likes: likes,
+        image_url: imageUrl,
       });
       setComments([...Comments, response.data]);
-      setName('');
-      setDescription('');
+      setAuthor('');
+      setBodyText('');
+      setLikes(0);
+      setImageUrl('');
     } catch (error) {
       console.error('Error creating Comment:', error);
     }
@@ -43,18 +51,39 @@ function App() {
   // Update Comment
   const updateComment = async () => {
     try {
+      const dateTimeNow = new Date().toISOString();
       const response = await axios.put(`${API_BASE}/Comments/${editingId}`, {
-        name,
-        description
+        author: author, 
+        body_text: bodyText,
+        date: dateTimeNow,
+        likes: likes,
+        image_url: imageUrl,
       });
       setComments(Comments.map(Comment => Comment.id === editingId? response.data : Comment));
       setEditingId(null);
-      setName('');
-      setDescription('');
+      setAuthor('');
+      setBodyText('');
+      setLikes(0);
+      setImageUrl('');
     } catch (error) {
       console.error("Error updating Comment:", error);
     }
   };
+
+  const adjustLikes = async (change, TargetComment) => {
+    try {
+      const response = await axios.put(`${API_BASE}/Comments/${TargetComment.id}`, {
+        author: TargetComment.author,
+        body_text: TargetComment.body_text,
+        date: TargetComment.date,
+        likes: Math.max(0, TargetComment.likes + change),
+        image_url: TargetComment.image_url,
+      });
+      setComments(Comments.map(Comment => Comment.id === TargetComment.id? response.data : Comment));
+    } catch (error) {
+      console.error("Error adjusting likes");
+    }
+  }
 
   // Delete Comment
   const deleteComment = async (id) => {
@@ -69,15 +98,15 @@ function App() {
   // Edit Comment
   const startEdit = (Comment) => {
     setEditingId(Comment.id);
-    setName(Comment.name);
-    setDescription(Comment.description);
+    setAuthor(Comment.author);
+    setBodyText(Comment.body_text);
   };
 
   // Cancel edit
   const cancelEdit = () => {
     setEditingId(null);
-    setName('')
-    setDescription('')
+    setAuthor('')
+    setBodyText('')
   };
 
   return (
@@ -88,15 +117,21 @@ function App() {
         <h2>{editingId ? 'Edit Comment' : 'Create Comment'}</h2>
         <input 
           type="text"  
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+          placeholder="Author"
+          value={author}
+          onChange={(e) => setAuthor(e.target.value)}
         />
         <input
           type="text"
-          placeholder="Description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Body Text"
+          value={bodyText}
+          onChange={(e) => setBodyText(e.target.value)}
+        />
+        <input
+          type="text"
+          placeholder="Image Url"
+          value={imageUrl}
+          onChange={(e) => setImageUrl(e.target.value)}
         />
         {editingId ? (
           <>
@@ -115,8 +150,13 @@ function App() {
           <ul>
             {Comments.map(Comment => (
               <li key={Comment.id}>
-                <h3>{Comment.name}</h3>
-                <p>{Comment.description}</p>
+                <h3>{Comment.author}</h3>
+                <p>{Comment.body_text}</p>
+                <p>Posted at {Comment.date}</p>
+                <p>Likes: {Comment.likes}</p>
+                <img src={Comment.image_url} className="comment-image" alt="image" />
+                <button onClick={() => adjustLikes(1, Comment)}>Add Like</button>
+                <button onClick={() => adjustLikes(-1, Comment)}>Remove Like</button>
                 <button onClick={() => startEdit(Comment)}>Edit</button>
                 <button onClick={() => deleteComment(Comment.id)}>Delete</button>
               </li>

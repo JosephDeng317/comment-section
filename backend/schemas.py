@@ -1,9 +1,13 @@
 from pydantic import BaseModel
+from datetime import datetime
 
 
 class CommentBase(BaseModel):
-    name: str
-    description: str = None
+    author: str
+    body_text: str = None
+    date: datetime
+    likes: int = 0
+    image_url: str = ""
 
 
 class CommentCreate(CommentBase):

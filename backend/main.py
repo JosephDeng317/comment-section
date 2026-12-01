@@ -58,7 +58,7 @@ def update_Comment(Comment_id: int, Comment: schemas.CommentCreate, db: Session 
     if db_Comment is None:
         raise HTTPException(status_code=404, detail="Comment not found")
 
-    for field, value in Comment.dict().Comments():
+    for field, value in Comment.dict().items():
         setattr(db_Comment, field, value)
 
     db.commit()
