@@ -105,6 +105,7 @@ function App() {
     setEditingId(Comment.id);
     setAuthor(Comment.author);
     setBodyText(Comment.body_text);
+    setImageUrl(Comment.image_url);
   };
 
   // Cancel edit
@@ -174,14 +175,50 @@ function App() {
               {Comments.map(Comment => (
                 <li key={Comment.id}>
                   <div className="w-200 border-1 border-gray-300 px-4 py-2 my-5">
-                    <h3 className="text-lg font-bold">Comment by {Comment.author} at {formatDate(Comment.date)}</h3>
-                    <p className="text-gray-700 my-3">{Comment.body_text}</p>
-                    <p className="font-bold">Likes: {Comment.likes}</p>
-                    <img src={Comment.image_url} className="w-40" alt="image" />
-                    <button onClick={() => adjustLikes(1, Comment)} className="rounded-md bg-green-400 px-4 py-2 text-white hover:bg-green-500 m-5">Add Like</button>
-                    <button onClick={() => adjustLikes(-1, Comment)} className="rounded-md bg-red-400 px-4 py-2 text-white hover:bg-red-500 m-5">Remove Like</button>
-                    <button onClick={() => startEdit(Comment)} className="rounded-md bg-blue-400 px-4 py-2 text-white hover:bg-blue-500 m-5">Edit</button>
-                    <button onClick={() => deleteComment(Comment.id)} className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-800 m-5">Delete</button>
+                    {Comment.id === editingId? 
+                    ( 
+                      <div className="flex flex-col gap-2 my-5 justify-center items-center">
+                        <input 
+                          className="border-1 border-gray-300 px-2 py-1 w-200"
+                          type="text"  
+                          placeholder="Author Name"
+                          value={author}
+                          onChange={(e) => setAuthor(e.target.value)}
+                        />
+                        <textarea
+                          className="border-1 border-gray-300 px-2 py-1 w-200"
+                          rows="4"
+                          placeholder="Body Text"
+                          value={bodyText}
+                          onChange={(e) => setBodyText(e.target.value)}
+                        />
+                        <input
+                          className="border-1 border-gray-300 px-2 py-1 w-200"
+                          type="text"
+                          placeholder="Image Url"
+                          value={imageUrl}
+                          onChange={(e) => setImageUrl(e.target.value)}
+                        />
+                        <p className="font-bold">Likes: {Comment.likes}</p>
+                        <div className="flex flex-row gap-5 my-5 justify-center items-center">
+                          <button onClick={updateComment} className="rounded-md bg-blue-400 px-4 py-2 text-white hover:bg-blue-500">Update</button>
+                          <button onClick={cancelEdit} className="rounded-md bg-red-400 px-4 py-2 text-white hover:bg-red-500">Cancel</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-2 my-5 justify-center items-center">
+                        <h3 className="text-lg font-bold">Comment by {Comment.author} at {formatDate(Comment.date)}</h3>
+                        <p className="text-gray-700 my-3">{Comment.body_text}</p>
+                        <img src={Comment.image_url} className="w-40" alt="image" />
+                        <p className="font-bold">Likes: {Comment.likes}</p>
+                        <div className="flex flex-row gap-5 my-5 justify-center items-center">
+                          <button onClick={() => adjustLikes(1, Comment)} className="rounded-md bg-green-400 px-4 py-2 text-white hover:bg-green-500">Add Like</button>
+                          <button onClick={() => adjustLikes(-1, Comment)} className="rounded-md bg-red-400 px-4 py-2 text-white hover:bg-red-500">Remove Like</button>
+                          <button onClick={() => startEdit(Comment)} className="rounded-md bg-blue-400 px-4 py-2 text-white hover:bg-blue-500">Edit</button>
+                          <button onClick={() => deleteComment(Comment.id)} className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-800">Delete</button>
+                        </div>
+                      </div>
+                      )}  
                   </div>
                 </li>
               ))}
