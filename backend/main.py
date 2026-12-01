@@ -37,10 +37,16 @@ def create_item(item: schemas.ItemCreate, db: Session = Depends(get_db)):
     db.refresh(db_item)
     return db_item
 
-# READ
+# READ all items
+@app.get("/items/", response_model=list[schemas.Item])
+def read_items(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    items = db.query(models.Item).offset(skip).limit(limit).all()
+    return items
+
+# READ a single item
 @app.get("/items/{item_id}", response_model=schemas.Item)
 def read_item(item_id: int, db: Session = Depends(get_db)):
-    item = db.query(models.Item.filter(models.Item.id == item_id)).first()
+    item = db.query(models.Item).filter(models.Item.id == item_id).first()
     if item is None:
         raise HTTPException(status_code=404, detail="Item not found")
     return item
@@ -48,7 +54,7 @@ def read_item(item_id: int, db: Session = Depends(get_db)):
 # UPDATE
 @app.put("/items/{item_id}", response_model=schemas.Item)
 def update_item(item_id: int, item: schemas.ItemCreate, db: Session = Depends(get_db)):
-    db_item = db.query(models.Item).filter(models.Item.id == item.id).first()
+    db_item = db.query(models.Item).filter(models.Item.id == item_id).first()
     if db_item is None:
         raise HTTPException(status_code=404, detail="Item not found")
 
@@ -60,7 +66,7 @@ def update_item(item_id: int, item: schemas.ItemCreate, db: Session = Depends(ge
     return db_item
 
 # DELETE
-@app.delete("items/{item_id}")
+@app.delete("/items/{item_id}")
 def delete_item(item_id: int, db: Session = Depends(get_db)):
     item = db.query(models.Item).filter(models.Item.id == item_id).first()
     if item is None:
