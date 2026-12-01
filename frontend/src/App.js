@@ -17,6 +17,11 @@ function App() {
     fetchComments();
   }, []);
 
+  const formatDate = (dateStr) => {
+    const utcString = dateStr.endsWith('Z') ? dateStr : `${dateStr}Z`;
+    return new Date(utcString).toLocaleString();
+  };
+
   // Fetch all Comments from backend
   const fetchComments = async () => {
     try {
@@ -168,12 +173,11 @@ function App() {
             <ul>
               {Comments.map(Comment => (
                 <li key={Comment.id}>
-                  <div className=" w-200 border-1 border-gray-300 px-4 py-2 my-5">
-                    <h3>{Comment.author}</h3>
-                    <p>{Comment.body_text}</p>
-                    <p>Posted at {Comment.date}</p>
-                    <p>Likes: {Comment.likes}</p>
-                    <img src={Comment.image_url} className="comment-image" alt="image" />
+                  <div className="w-200 border-1 border-gray-300 px-4 py-2 my-5">
+                    <h3 className="text-lg font-bold">Comment by {Comment.author} at {formatDate(Comment.date)}</h3>
+                    <p className="text-gray-700 my-3">{Comment.body_text}</p>
+                    <p className="font-bold">Likes: {Comment.likes}</p>
+                    <img src={Comment.image_url} className="w-40" alt="image" />
                     <button onClick={() => adjustLikes(1, Comment)} className="rounded-md bg-green-400 px-4 py-2 text-white hover:bg-green-500 m-5">Add Like</button>
                     <button onClick={() => adjustLikes(-1, Comment)} className="rounded-md bg-red-400 px-4 py-2 text-white hover:bg-red-500 m-5">Remove Like</button>
                     <button onClick={() => startEdit(Comment)} className="rounded-md bg-blue-400 px-4 py-2 text-white hover:bg-blue-500 m-5">Edit</button>
