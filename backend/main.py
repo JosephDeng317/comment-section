@@ -29,49 +29,49 @@ def get_db():
         db.close()
 
 # CREATE
-@app.post("/items/", response_model=schemas.Item)
-def create_item(item: schemas.ItemCreate, db: Session = Depends(get_db)):
-    db_item = models.Item(**item.dict())
-    db.add(db_item)
+@app.post("/Comments/", response_model=schemas.Comment)
+def create_Comment(Comment: schemas.CommentCreate, db: Session = Depends(get_db)):
+    db_Comment = models.Comment(**Comment.dict())
+    db.add(db_Comment)
     db.commit()
-    db.refresh(db_item)
-    return db_item
+    db.refresh(db_Comment)
+    return db_Comment
 
-# READ all items
-@app.get("/items/", response_model=list[schemas.Item])
-def read_items(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    items = db.query(models.Item).offset(skip).limit(limit).all()
-    return items
+# READ all Comments
+@app.get("/Comments/", response_model=list[schemas.Comment])
+def read_Comments(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    Comments = db.query(models.Comment).offset(skip).limit(limit).all()
+    return Comments
 
-# READ a single item
-@app.get("/items/{item_id}", response_model=schemas.Item)
-def read_item(item_id: int, db: Session = Depends(get_db)):
-    item = db.query(models.Item).filter(models.Item.id == item_id).first()
-    if item is None:
-        raise HTTPException(status_code=404, detail="Item not found")
-    return item
+# READ a single Comment
+@app.get("/Comments/{Comment_id}", response_model=schemas.Comment)
+def read_Comment(Comment_id: int, db: Session = Depends(get_db)):
+    Comment = db.query(models.Comment).filter(models.Comment.id == Comment_id).first()
+    if Comment is None:
+        raise HTTPException(status_code=404, detail="Comment not found")
+    return Comment
 
 # UPDATE
-@app.put("/items/{item_id}", response_model=schemas.Item)
-def update_item(item_id: int, item: schemas.ItemCreate, db: Session = Depends(get_db)):
-    db_item = db.query(models.Item).filter(models.Item.id == item_id).first()
-    if db_item is None:
-        raise HTTPException(status_code=404, detail="Item not found")
+@app.put("/Comments/{Comment_id}", response_model=schemas.Comment)
+def update_Comment(Comment_id: int, Comment: schemas.CommentCreate, db: Session = Depends(get_db)):
+    db_Comment = db.query(models.Comment).filter(models.Comment.id == Comment_id).first()
+    if db_Comment is None:
+        raise HTTPException(status_code=404, detail="Comment not found")
 
-    for field, value in item.dict().items():
-        setattr(db_item, field, value)
+    for field, value in Comment.dict().Comments():
+        setattr(db_Comment, field, value)
 
     db.commit()
-    db.refresh(db_item)
-    return db_item
+    db.refresh(db_Comment)
+    return db_Comment
 
 # DELETE
-@app.delete("/items/{item_id}")
-def delete_item(item_id: int, db: Session = Depends(get_db)):
-    item = db.query(models.Item).filter(models.Item.id == item_id).first()
-    if item is None:
-        raise HTTPException(status_code=404, detail="Item not found")
+@app.delete("/Comments/{Comment_id}")
+def delete_Comment(Comment_id: int, db: Session = Depends(get_db)):
+    Comment = db.query(models.Comment).filter(models.Comment.id == Comment_id).first()
+    if Comment is None:
+        raise HTTPException(status_code=404, detail="Comment not found")
 
-    db.delete(item)
+    db.delete(Comment)
     db.commit()
-    return {"message": "Item deleted successfully"}
+    return {"message": "Comment deleted successfully"}

@@ -5,72 +5,72 @@ import './App.css';
 const API_BASE = 'http://localhost:8000';
 
 function App() {
-  const [items, setItems] = useState([]);
+  const [Comments, setComments] = useState([]);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [editingId, setEditingId] = useState(null);
 
   // Run on mount
   useEffect(() => {
-    fetchItems();
+    fetchComments();
   }, []);
 
-  // Fetch all items from backend
-  const fetchItems = async () => {
+  // Fetch all Comments from backend
+  const fetchComments = async () => {
     try {
-      const response = await axios.get(`${API_BASE}/items/`);
-      setItems(response.data);
+      const response = await axios.get(`${API_BASE}/Comments/`);
+      setComments(response.data);
     } catch (error) {
-      console.error('Error fetching items:', error);
+      console.error('Error fetching Comments:', error);
     }
   };
 
-  // Function to create a new item
-  const createItem = async () => {
+  // Function to create a new Comment
+  const createComment = async () => {
     try {
-      const response = await axios.post(`${API_BASE}/items/`, {
+      const response = await axios.post(`${API_BASE}/Comments/`, {
         name, 
         description
       });
-      setItems([...items, response.data]);
+      setComments([...Comments, response.data]);
       setName('');
       setDescription('');
     } catch (error) {
-      console.error('Error creating item:', error);
+      console.error('Error creating Comment:', error);
     }
   };
 
-  // Update item
-  const updateItem = async () => {
+  // Update Comment
+  const updateComment = async () => {
     try {
-      const response = await axios.put(`${API_BASE}/items/${editingId}`, {
+      const response = await axios.put(`${API_BASE}/Comments/${editingId}`, {
         name,
         description
       });
-      setItems(items.map(item => item.id === editingId? response.data : item));
+      setComments(Comments.map(Comment => Comment.id === editingId? response.data : Comment));
       setEditingId(null);
       setName('');
       setDescription('');
     } catch (error) {
-      console.error("Error updating item:", error);
+      console.error("Error updating Comment:", error);
     }
   };
 
-  // Delete item
-  const deleteItem = async (id) => {
+  // Delete Comment
+  const deleteComment = async (id) => {
     try {
-      await axios.delete(`${API_BASE}/items/${id}`);
-      setItems(items.filter(item => item.id !== id));
+      await axios.delete(`${API_BASE}/Comments/${id}`);
+      setComments(Comments.filter(Comment => Comment.id !== id));
     } catch (error) {
-      console.error('Error deleting item:', error);
+      console.error('Error deleting Comment:', error);
     }
   };
 
-  // Edit item
-  const startEdit = (item) => {
-    setEditingId(item.id);
-    setName(item.name);
-    setDescription(item.description);
+  // Edit Comment
+  const startEdit = (Comment) => {
+    setEditingId(Comment.id);
+    setName(Comment.name);
+    setDescription(Comment.description);
   };
 
   // Cancel edit
@@ -84,8 +84,8 @@ function App() {
     <div className="App">
       <h1>Comment Section App</h1>
 
-      <div className="item-form">
-        <h2>{editingId ? 'Edit Item' : 'Create Item'}</h2>
+      <div className="Comment-form">
+        <h2>{editingId ? 'Edit Comment' : 'Create Comment'}</h2>
         <input 
           type="text"  
           placeholder="Name"
@@ -100,25 +100,25 @@ function App() {
         />
         {editingId ? (
           <>
-            <button onClick={updateItem}>Update</button>
+            <button onClick={updateComment}>Update</button>
             <button onClick={cancelEdit}>Cancel</button>
           </>
         ) : (
-          <button onClick={createItem}>Create</button>
+          <button onClick={createComment}>Create</button>
         )}
       </div>
-      <div className="items-list">
-        <h2>Items</h2>
-        {items.length === 0 ? (
-          <p>No items found</p>
+      <div className="Comments-list">
+        <h2>Comments</h2>
+        {Comments.length === 0 ? (
+          <p>No Comments found</p>
         ) : (
           <ul>
-            {items.map(item => (
-              <li key={item.id}>
-                <h3>{item.name}</h3>
-                <p>{item.description}</p>
-                <button onClick={() => startEdit(item)}>Edit</button>
-                <button onClick={() => deleteItem(item.id)}>Delete</button>
+            {Comments.map(Comment => (
+              <li key={Comment.id}>
+                <h3>{Comment.name}</h3>
+                <p>{Comment.description}</p>
+                <button onClick={() => startEdit(Comment)}>Edit</button>
+                <button onClick={() => deleteComment(Comment.id)}>Delete</button>
               </li>
             ))}
           </ul>

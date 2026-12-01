@@ -1,16 +1,16 @@
 from pydantic import BaseModel
 
 
-class ItemBase(BaseModel):
+class CommentBase(BaseModel):
     name: str
     description: str = None
 
 
-class ItemCreate(ItemBase):
+class CommentCreate(CommentBase):
     pass
 
 
-class Item(ItemBase):
+class Comment(CommentBase):
     id: int
 
     class Config:
