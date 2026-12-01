@@ -209,7 +209,9 @@ function App() {
                       <div className="flex flex-col gap-2 my-5 justify-center items-center">
                         <h3 className="text-lg font-bold">Comment by {Comment.author} at {formatDate(Comment.date)}</h3>
                         <p className="text-gray-700 my-3">{Comment.body_text}</p>
-                        <img src={Comment.image_url} className="w-40" alt="image" />
+                        {Comment.image_url !== ""&& (
+                          <img src={Comment.image_url} className="w-40"/>
+                        )}
                         <p className="font-bold">Likes: {Comment.likes}</p>
                         <div className="flex flex-row gap-5 my-5 justify-center items-center">
                           <button onClick={() => adjustLikes(1, Comment)} className="rounded-md bg-green-400 px-4 py-2 text-white hover:bg-green-500">Add Like</button>
