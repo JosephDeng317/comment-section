@@ -109,9 +109,21 @@ function App() {
     setBodyText('')
   };
 
+  // Reset to default comments
+  const resetComments = async () => {
+    try {
+      const response = await axios.put(`${API_BASE}/Comments/reset`)
+      setComments(response.data)
+    } catch (error) {
+      console.error('Error resetting comments')
+    }
+  }
+
   return (
     <div className="App">
       <h1>Comment Section App</h1>
+
+      <button onClick={resetComments}>Reset to default comments</button>
 
       <div className="Comment-form">
         <h2>{editingId ? 'Edit Comment' : 'Create Comment'}</h2>

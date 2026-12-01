@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 import models, schemas
 from database import SessionLocal, engine
 from fastapi.middleware.cors import CORSMiddleware
+import json
+from datetime import datetime
 
 
 # Create all tables
@@ -37,6 +39,27 @@ def create_Comment(Comment: schemas.CommentCreate, db: Session = Depends(get_db)
     db.refresh(db_Comment)
     return db_Comment
 
+# RESET TO DEFAULT COMMENTS
+@app.put("/Comments/reset")
+def reset_Comment(db: Session = Depends(get_db)):
+    for comment in db.query(models.Comment):
+        db.delete(comment) 
+    with open("./comments.json", "r", encoding="utf-8") as file:
+        data = json.load(file)
+        for comment in data["comments"]:
+            db_comment = models.Comment(
+                id=int(comment["id"]),
+                author=comment["author"],
+                body_text=comment["text"],
+                date=datetime.fromisoformat(comment["date"].replace("Z", "+00:00")),
+                likes=comment["likes"],
+                image_url=comment["image"],
+            )
+            db.add(db_comment)
+
+    db.commit()
+    return db.query(models.Comment).all()
+
 # READ all Comments
 @app.get("/Comments/", response_model=list[schemas.Comment])
 def read_Comments(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
@@ -67,7 +90,7 @@ def update_Comment(Comment_id: int, Comment: schemas.CommentCreate, db: Session 
 
 # DELETE
 @app.delete("/Comments/{Comment_id}")
-def delete_Comment(Comment_id: int, db: Session = Depends(get_db)):
+def delete_comment(Comment_id: int, db: Session = Depends(get_db)):
     Comment = db.query(models.Comment).filter(models.Comment.id == Comment_id).first()
     if Comment is None:
         raise HTTPException(status_code=404, detail="Comment not found")
